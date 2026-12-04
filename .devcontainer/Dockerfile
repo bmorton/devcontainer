@@ -114,6 +114,25 @@ RUN MISE_YES=1 mise install --jobs 8 \
     && if [ -n "$missing" ]; then echo "mise tools missing after install:" "$missing" >&2; exit 1; fi \
     && rm -rf /home/node/.cache/mise
 
+# ---------------------------------------------------------------------------
+# Rex (https://www.superlogical.com/rex) server and CLI, so the Rex app on a
+# laptop can attach to this workspace over `coder ssh` instead of running tmux
+# in a pane. --tarball installs only the binary into /usr/local/bin and checks
+# its sha256; there is no systemd here, so the server itself is started by
+# postStartCommand in devcontainer.json.
+#
+# The script installs the newest release on the channel and takes no version,
+# so the layer is cached with whatever was current when it was built. To pick
+# up a newer Rex, change REX_REFRESH. Kept as the last layer so a refresh does
+# not rebuild Playwright or the mise tools.
+# ---------------------------------------------------------------------------
+USER root
+ARG REX_REFRESH=2026-12-03
+RUN echo "Installing Rex (refresh ${REX_REFRESH})" \
+    && curl --proto '=https' --tlsv1.2 -fsSL https://pkgs.superlogical.com/rex/install.sh \
+        | sh -s -- --tarball --channel stable \
+    && rex version
+
 # Stay on the non-root `node` user. envbuilder (used by Coder) picks its target
 # user from the last `USER` directive when `containerUser`/`remoteUser` are not
 # applied from image metadata, so the intended user must be explicit here to
