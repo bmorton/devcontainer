@@ -122,6 +122,21 @@ Coder entries in `~/.ssh/config` apply and no port is opened.
   ID (from `CODER_WORKSPACE_ID`, else from the pod's `coder-<workspace id>-…`
   host name). Outside Coder it uses an ID generated once and kept in
   `~/.config/devcontainer/machine-id`.
+- **iPhone and other devices without `coder ssh`.** Use Rex's built-in
+  Tailscale node (the tailnet needs MagicDNS and HTTPS certificates). Once per
+  workspace:
+
+  ```bash
+  mkdir -p ~/.config/devcontainer
+  echo rex-<name> > ~/.config/devcontainer/rex-tailscale-hostname
+  rex server tailscale on --hostname rex-<name>   # no restart needed
+  rex server status                               # sign-in link, first time only
+  rex server tailscale pair                       # QR code for the phone
+  ```
+
+  `start-rex-server` reads that file on every start and passes `--tailscale`,
+  so the workspace stays on the tailnet after a restart. Without the file the
+  server starts without Tailscale.
 - **Upgrading.** The install script takes the newest stable release and has no
   version pin, so the cached layer keeps the version it was built with. Change
   `REX_REFRESH` in the Dockerfile to pick up a newer one.
