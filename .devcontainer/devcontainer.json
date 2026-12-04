@@ -38,14 +38,15 @@
   //   kept in the home directory). The one in the image changes on every image
   //   rebuild, and Rex keys its saved sessions by it. Must run before the Rex
   //   server starts.
-  // - start the Rex server for `node`. It detaches, and is left alone if it is
+  // - start the Rex server for `node` (start-rex-server, which adds Rex's
+  //   built-in Tailscale node if the workspace has opted in). It detaches, and is left alone if it is
   //   already running. Started here because there is no systemd to do it, and
   //   a server started by a first connection stops when its last session ends.
   //   Its state is in ~/.local/state/rex, so sessions come back after a restart
   //   when the home directory is persisted.
   // - install Rex's skill and session hook into Claude Code (idempotent; it
   //   writes to ~/.claude, which a fresh home volume does not have yet).
-  "postStartCommand": "sudo /usr/sbin/sshd 2>/dev/null || true; pin-machine-id 2>/dev/null || true; rex server start >/dev/null 2>&1 || true; rex skill setup --agent claude >/dev/null 2>&1 || true",
+  "postStartCommand": "sudo /usr/sbin/sshd 2>/dev/null || true; pin-machine-id 2>/dev/null || true; start-rex-server >/dev/null 2>&1 || true; rex skill setup --agent claude >/dev/null 2>&1 || true",
 
   // Configure tool-specific properties.
   "customizations": {
