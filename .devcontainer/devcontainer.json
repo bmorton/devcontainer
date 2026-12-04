@@ -34,6 +34,9 @@
   // On every container start, never failing the start:
   // - start sshd (port 2222); this replaces the entrypoint the sshd devcontainer
   //   feature used to install.
+  // - restore this workspace's /etc/machine-id from the home directory. The one
+  //   in the image changes on every image rebuild, and Rex keys its saved
+  //   sessions by it. Must run before the Rex server starts.
   // - start the Rex server for `node`. It detaches, and is left alone if it is
   //   already running. Started here because there is no systemd to do it, and
   //   a server started by a first connection stops when its last session ends.
@@ -41,7 +44,7 @@
   //   when the home directory is persisted.
   // - install Rex's skill and session hook into Claude Code (idempotent; it
   //   writes to ~/.claude, which a fresh home volume does not have yet).
-  "postStartCommand": "sudo /usr/sbin/sshd 2>/dev/null || true; rex server start >/dev/null 2>&1 || true; rex skill setup --agent claude >/dev/null 2>&1 || true",
+  "postStartCommand": "sudo /usr/sbin/sshd 2>/dev/null || true; pin-machine-id 2>/dev/null || true; rex server start >/dev/null 2>&1 || true; rex skill setup --agent claude >/dev/null 2>&1 || true",
 
   // Configure tool-specific properties.
   "customizations": {

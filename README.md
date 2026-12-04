@@ -116,6 +116,10 @@ Coder entries in `~/.ssh/config` apply and no port is opened.
   directory on a persistent volume, a restarted workspace restores its sessions
   and resumes Claude Code in the same conversation. `postStartCommand` runs
   `rex skill setup --agent claude` for the hook that makes this work.
+- **Machine ID.** Rex keys its state by `/etc/machine-id`, and the one in the
+  image changes whenever the image is rebuilt. `postStartCommand` runs
+  `pin-machine-id` first, which keeps a per-workspace ID in
+  `~/.config/devcontainer/machine-id` and writes it back to `/etc/machine-id`.
 - **Upgrading.** The install script takes the newest stable release and has no
   version pin, so the cached layer keeps the version it was built with. Change
   `REX_REFRESH` in the Dockerfile to pick up a newer one.

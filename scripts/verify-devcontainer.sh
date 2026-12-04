@@ -149,6 +149,12 @@ if command -v rex >/dev/null 2>&1 && rex version >/dev/null 2>&1; then
   else
     fail "rex is NOT on PATH in a bash login shell"
   fi
+  machine_id_saved="${HOME}/.config/devcontainer/machine-id"
+  if [ -s "$machine_id_saved" ] && [ "$(cat /etc/machine-id 2>/dev/null)" = "$(cat "$machine_id_saved")" ]; then
+    pass "/etc/machine-id is pinned from $machine_id_saved"
+  else
+    fail "/etc/machine-id does not match $machine_id_saved; pin-machine-id did not run"
+  fi
   if rex --autostart=false server status >/dev/null 2>&1; then
     pass "rex server is running (started by postStartCommand)"
   else

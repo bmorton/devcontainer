@@ -133,6 +133,12 @@ RUN echo "Installing Rex (refresh ${REX_REFRESH})" \
         | sh -s -- --tarball --channel stable \
     && rex version
 
+# Restores a per-workspace /etc/machine-id from the persisted home directory, so
+# Rex finds its saved sessions after an image rebuild. Run by postStartCommand
+# before the Rex server starts; see the script for why.
+COPY pin-machine-id.sh /usr/local/bin/pin-machine-id
+RUN chmod 0755 /usr/local/bin/pin-machine-id
+
 # Stay on the non-root `node` user. envbuilder (used by Coder) picks its target
 # user from the last `USER` directive when `containerUser`/`remoteUser` are not
 # applied from image metadata, so the intended user must be explicit here to
