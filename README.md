@@ -42,6 +42,8 @@ a version for that project; `mise use` / `mise install` work as usual.
   and the headers native Ruby gems need.
 - sshd on port 2222, started by `postStartCommand`.
 - Namespace CLI (`nsc`).
+- [Rex](https://www.superlogical.com/rex) (`rex`), with its server started by
+  `postStartCommand`. See [Rex](#rex).
 - Playwright with Chromium and its OS dependencies (`PLAYWRIGHT_BROWSERS_PATH=/ms-playwright`).
 - `/workspaces` is owned by `node` so `git clone` works there on Coder.
 - tmux configuration for `node` and `root`.
@@ -89,6 +91,34 @@ iTerm2's **Session Status** indicator for Claude Code (OSC 7501) is not relayed
 by a normal `tmux attach`. To get it inside tmux, attach with iTerm2's tmux
 integration instead: `tmux -CC attach` (iTerm2 3.7.5+ shows Claude Code sessions
 running in tmux-integration panes).
+
+## Rex
+
+The image carries the `rex` binary, and `postStartCommand` starts a Rex server
+for `node` on every workspace start, so the Rex app on a laptop attaches to the
+workspace directly: remote sessions, tabs and panes are native in the app, and
+they keep running when the laptop disconnects. That is the job tmux does above;
+tmux stays installed for other terminals.
+
+Connect once from the laptop, after `coder config-ssh`:
+
+```bash
+ssh <workspace-ssh-alias> rex version          # must print a version
+rex hosts add <label> ssh://<workspace-ssh-alias>
+```
+
+or choose **Add Remote Host…** in the Rex app. Rex runs the system `ssh`, so the
+Coder entries in `~/.ssh/config` apply and no port is opened.
+
+- **No systemd.** `rex server install` does not work in the workspace; the
+  server is started by `postStartCommand` (`rex server start`) instead.
+- **Restarts.** Rex keeps its state in `~/.local/state/rex`. With the home
+  directory on a persistent volume, a restarted workspace restores its sessions
+  and resumes Claude Code in the same conversation. `postStartCommand` runs
+  `rex skill setup --agent claude` for the hook that makes this work.
+- **Upgrading.** The install script takes the newest stable release and has no
+  version pin, so the cached layer keeps the version it was built with. Change
+  `REX_REFRESH` in the Dockerfile to pick up a newer one.
 
 ## GitHub MCP server with the Copilot CLI
 

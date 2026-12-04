@@ -12,7 +12,8 @@
 #   2. tmux is on PATH and can start a session that reads ~/.tmux.conf,
 #   3. the lifecycle ran to completion (postCreateCommand sentinel exists),
 #   4. /workspaces is writable by the user (git clone used to fail there),
-#   5. every tool pinned in mise.toml is installed and resolvable via shims.
+#   5. every tool pinned in mise.toml is installed and resolvable via shims,
+#   6. rex is installed, on PATH in login shells, and its server is running.
 #
 # Any failed check exits non-zero so CI fails loudly instead of silently
 # dropping you into a broken shell.
@@ -136,6 +137,25 @@ if command -v mise >/dev/null 2>&1; then
   fi
 else
   fail "mise is not on PATH"
+fi
+
+# 6. Rex: the binary must run, be reachable from a login shell (how `coder ssh`
+#    and so the Rex app reach it), and postStartCommand must have started the
+#    server. --autostart=false so this check cannot start the server itself.
+if command -v rex >/dev/null 2>&1 && rex version >/dev/null 2>&1; then
+  pass "rex runs ($(command -v rex), $(rex version 2>/dev/null | head -1))"
+  if bash -lc 'command -v rex >/dev/null' 2>/dev/null; then
+    pass "rex is on PATH in a bash login shell"
+  else
+    fail "rex is NOT on PATH in a bash login shell"
+  fi
+  if rex --autostart=false server status >/dev/null 2>&1; then
+    pass "rex server is running (started by postStartCommand)"
+  else
+    fail "rex server is not running; postStartCommand did not start it"
+  fi
+else
+  fail "rex is missing or fails to run"
 fi
 
 echo "=== Verification complete ==="
