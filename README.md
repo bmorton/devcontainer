@@ -118,8 +118,10 @@ Coder entries in `~/.ssh/config` apply and no port is opened.
   `rex skill setup --agent claude` for the hook that makes this work.
 - **Machine ID.** Rex keys its state by `/etc/machine-id`, and the one in the
   image changes whenever the image is rebuilt. `postStartCommand` runs
-  `pin-machine-id` first, which keeps a per-workspace ID in
-  `~/.config/devcontainer/machine-id` and writes it back to `/etc/machine-id`.
+  `pin-machine-id` first, which sets `/etc/machine-id` to the Coder workspace
+  ID (from `CODER_WORKSPACE_ID`, else from the pod's `coder-<workspace id>-…`
+  host name). Outside Coder it uses an ID generated once and kept in
+  `~/.config/devcontainer/machine-id`.
 - **Upgrading.** The install script takes the newest stable release and has no
   version pin, so the cached layer keeps the version it was built with. Change
   `REX_REFRESH` in the Dockerfile to pick up a newer one.

@@ -149,11 +149,17 @@ if command -v rex >/dev/null 2>&1 && rex version >/dev/null 2>&1; then
   else
     fail "rex is NOT on PATH in a bash login shell"
   fi
-  machine_id_saved="${HOME}/.config/devcontainer/machine-id"
-  if [ -s "$machine_id_saved" ] && [ "$(cat /etc/machine-id 2>/dev/null)" = "$(cat "$machine_id_saved")" ]; then
-    pass "/etc/machine-id is pinned from $machine_id_saved"
+  machine_id_want="$(pin-machine-id --print 2>/dev/null || true)"
+  if [ -n "$machine_id_want" ] && [ "$(cat /etc/machine-id 2>/dev/null)" = "$machine_id_want" ]; then
+    pass "/etc/machine-id is pinned ($machine_id_want)"
   else
-    fail "/etc/machine-id does not match $machine_id_saved; pin-machine-id did not run"
+    fail "/etc/machine-id is '$(cat /etc/machine-id 2>/dev/null)', but pin-machine-id wants '$machine_id_want'"
+  fi
+  # On Coder the ID must be the workspace ID from the pod's host name.
+  if [ "$(CODER_WORKSPACE_ID=0EF143BD-b19f-4e0f-8ed0-a055873bbed0 pin-machine-id --print 2>/dev/null)" = "0ef143bdb19f4e0f8ed0a055873bbed0" ]; then
+    pass "pin-machine-id derives the ID from a Coder workspace ID"
+  else
+    fail "pin-machine-id did not derive the ID from CODER_WORKSPACE_ID"
   fi
   if rex --autostart=false server status >/dev/null 2>&1; then
     pass "rex server is running (started by postStartCommand)"
