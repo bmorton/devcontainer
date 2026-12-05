@@ -139,6 +139,11 @@ RUN echo "Installing Rex (refresh ${REX_REFRESH})" \
 COPY pin-machine-id.sh /usr/local/bin/pin-machine-id
 RUN chmod 0755 /usr/local/bin/pin-machine-id
 
+# Starts the Rex server, with its built-in Tailscale node when the workspace has
+# opted in. Run by postStartCommand; see the script.
+COPY start-rex-server.sh /usr/local/bin/start-rex-server
+RUN chmod 0755 /usr/local/bin/start-rex-server
+
 # Stay on the non-root `node` user. envbuilder (used by Coder) picks its target
 # user from the last `USER` directive when `containerUser`/`remoteUser` are not
 # applied from image metadata, so the intended user must be explicit here to
